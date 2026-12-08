@@ -130,6 +130,11 @@ public class GuiSkins extends GameGui {
         };
     }
 
+    /**
+     * Gets the texture to use for the panorama.
+     *
+     * @apiNote As of 26.4 this texture should be registered with PanoramaRegistry in your client initialiser before using.
+     */
     protected Identifier getBackground() {
         return PANORAMA_TEXTURE;
     }
@@ -354,20 +359,20 @@ public class GuiSkins extends GameGui {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float tickDelta) {
-        super.extractBackground(context, mouseX, mouseY, tickDelta);
-        previewer.extractRenderState(context, mouseX, mouseY, tickDelta, chooser, uploader);
+    public void extractBackground(GuiGraphicsExtractor context) {
+        super.extractBackground(context);
+        previewer.extractRenderState(context, chooser, uploader);
     }
 
     @Override
-    protected void extractPanorama(GuiGraphicsExtractor context, float tickDelta) {
-        super.extractPanorama(context, tickDelta);
+    protected void extractPanorama(GuiGraphicsExtractor context) {
+        super.extractPanorama(context);
         context.guiRenderState.panoramaRenderState.setData(RenderStateKeys.PANORAMA_TEXTURE_KEY, background);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float tickDelta) {
-        super.extractRenderState(context, mouseX, mouseY, tickDelta);
-        banner.extractRenderState(context, tickDelta, width, height);
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        super.extractRenderState(context);
+        banner.extractRenderState(context, width, height);
     }
 }

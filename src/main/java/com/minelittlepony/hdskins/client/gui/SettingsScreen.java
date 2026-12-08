@@ -139,14 +139,14 @@ public class SettingsScreen extends GameGui {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float tickDelta) {
-        super.extractRenderState(context, mouseX, mouseY, tickDelta);
-        content.extractRenderState(context, mouseX, mouseY, tickDelta);
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        super.extractRenderState(context);
+        content.extractRenderState(context);
     }
 
     @Override
-    protected void extractPanorama(GuiGraphicsExtractor context, float delta) {
-        super.extractPanorama(context, delta);
+    protected void extractPanorama(GuiGraphicsExtractor context) {
+        super.extractPanorama(context);
         context.guiRenderState.panoramaRenderState.setData(RenderStateKeys.PANORAMA_TEXTURE_KEY, panoramaTexture);
     }
 

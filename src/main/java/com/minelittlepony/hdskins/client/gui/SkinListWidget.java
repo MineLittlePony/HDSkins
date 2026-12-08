@@ -16,8 +16,8 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.CommonColors;
@@ -69,7 +69,7 @@ public class SkinListWidget<S extends AvatarRenderState> implements Carousel.Ele
 
         int pageSize = bounds.width / bounds.height;
 
-        targetScrollPosition = skins < pageSize ? 0 : Mth.clamp(targetScrollPosition, 0, skins);
+        targetScrollPosition = skins < pageSize ? 0 : Math.clamp(targetScrollPosition, 0, skins);
     }
 
     private float getScrollOffset() {
@@ -144,7 +144,7 @@ public class SkinListWidget<S extends AvatarRenderState> implements Carousel.Ele
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, Bounds outerFrameBounds, int mouseX, int mouseY, Quaternionf rotation) {
+    public void extractRenderState(GuiGraphicsExtractor context, Bounds outerFrameBounds, Quaternionf rotation) {
         List<PreviousServerPlayerSkins> skins = previewer.getRemote().getSkins().getProfileSkins(previewer.getActiveSkinType());
         if (skins.isEmpty()) {
             return;
@@ -159,9 +159,9 @@ public class SkinListWidget<S extends AvatarRenderState> implements Carousel.Ele
         bounds.translate(matrices);
         context.fill(0, frameWidth, bounds.width, 0, 0xA0000000);
 
-        int index = (int)(mouseX - (bounds.left + getScrollOffset())) / frameWidth;
+        int index = (int)(context.mouseX() - (bounds.left + getScrollOffset())) / frameWidth;
 
-        boolean hovered = bounds.contains(mouseX, mouseY);
+        boolean hovered = bounds.contains(context.mouseX(), context.mouseY());
 
         matrices.translate(getScrollOffset(), 0);
 
@@ -176,11 +176,11 @@ public class SkinListWidget<S extends AvatarRenderState> implements Carousel.Ele
 
             if (previewer.getActiveSkinType() == skin.getType()) {
                 if (skin.getType().isUnsupported()) {
-                    context.blit(RenderPipelines.GUI_TEXTURED, skin.get(skin.getType()).getId(), (i * frameWidth), 0, 0, 0, frameWidth, frameWidth, 64, 64);
+                    context.blit(GuiPipeline.TEXTURED, skin.get(skin.getType()).getId(), (i * frameWidth), 0, 0, 0, frameWidth, frameWidth, 64, 64);
                 } else {
                     this.bounds.left = outerFrameBounds.left + 10 + (int)getScrollOffset() + (i * frameWidth);
                     this.bounds.width = frameWidth;
-                    getOrCreateStateAt(i, skin).extractRenderState(context, this.bounds, mouseX, mouseY, rotation);
+                    getOrCreateStateAt(i, skin).extractRenderState(context, this.bounds, rotation);
                 }
             }
 

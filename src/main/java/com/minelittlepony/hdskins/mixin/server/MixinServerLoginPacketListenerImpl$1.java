@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 public class MixinServerLoginPacketListenerImpl$1 {
     @ModifyArg(method = "run", at = @At(
         value = "INVOKE",
-        target = "Lnet/minecraft/server/network/ServerLoginPacketListenerImpl;startClientVerification(Lcom/mojang/authlib/GameProfile;)V",
+        target = "Lnet/minecraft/server/network/ServerLoginPacketListenerImpl;applyConnectionEncryption(Lcom/mojang/authlib/GameProfile;Lnet/minecraft/util/crypto/SessionKeys;)V",
         ordinal = 0
     ))
     private GameProfile hdskins$authenticationThreadRun(GameProfile profile) {

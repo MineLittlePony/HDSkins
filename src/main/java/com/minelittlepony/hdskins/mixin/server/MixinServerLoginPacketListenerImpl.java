@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 public class MixinServerLoginPacketListenerImpl {
     @ModifyArg(method = "handleHello", at = @At(
         value = "INVOKE",
-        target = "Lnet/minecraft/server/network/ServerLoginPacketListenerImpl;startClientVerification(Lcom/mojang/authlib/GameProfile;)V",
+        target = "Lnet/minecraft/server/network/ServerLoginPacketListenerImpl;startOfflineClientVerification(Lcom/mojang/authlib/GameProfile;)V",
         ordinal = 0
     ))
     private GameProfile hdskins$authenticationHello(GameProfile singleplayerProfile) {

@@ -5,6 +5,7 @@ import com.minelittlepony.common.client.gui.element.Button;
 import com.minelittlepony.common.event.ScreenInitCallback;
 import com.minelittlepony.hdskins.HDSkinsServer;
 import com.minelittlepony.hdskins.client.gui.GuiSkins;
+import com.minelittlepony.hdskins.client.gui.PanoramaRegistry;
 import com.minelittlepony.hdskins.client.gui.PlayerPreviewSpecialGuiElementRenderer;
 import com.minelittlepony.hdskins.client.gui.SettingsScreen;
 import com.minelittlepony.hdskins.client.profile.SkinLoader;
@@ -81,6 +82,8 @@ public final class HDSkins implements ClientModInitializer {
         ResourceLoader.get(PackType.CLIENT_RESOURCES).registerReloadListener(EquipmentList.EQUIPMENT, equipmentList);
         ScreenInitCallback.EVENT.register(this::onScreenInit);
 
+        PanoramaRegistry.INSTANCE.register(GuiSkins.PANORAMA_TEXTURE);
+
         FabricLoader.getInstance().getEntrypoints("hdskins", ClientModInitializer.class).forEach(ClientModInitializer::onInitializeClient);
 
         ClientTickEvents.END_CLIENT_TICK.register(this::onTick);
@@ -143,7 +146,7 @@ public final class HDSkins implements ClientModInitializer {
                 .filter(child -> child instanceof AbstractButton button && predicate.test(button)).map(AbstractButton.class::cast)
                 .findFirst()
                 .map(friendsButton -> {
-                    friendsButton.visible = false;
+                    friendsButton.setVisible(false);
                     friendsButton.active = false;
             return new Vec3i(friendsButton.getX(), friendsButton.getY(), 0);
         });

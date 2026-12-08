@@ -258,7 +258,7 @@ public class PlayerBodyWidget<S extends AvatarRenderState> implements Carousel.E
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, Bounds bounds, int mouseX, int mouseY, Quaternionf rotation) {
+    public void extractRenderState(GuiGraphicsExtractor context, Bounds bounds, Quaternionf rotation) {
         context.guiRenderState.addPicturesInPictureState(new PlayerPreviewSpecialGuiElementRenderer.Element(
                 playerState,
                 position,

@@ -125,9 +125,9 @@ public class FileSelectorScreen extends GameGui implements FileDialog {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float tickDelta) {
-        super.extractRenderState(context, mouseX, mouseY, tickDelta);
-        filesList.extractRenderState(context, mouseX, mouseY, tickDelta);
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        super.extractRenderState(context);
+        filesList.extractRenderState(context);
     }
 
     protected void renderDirectory() {

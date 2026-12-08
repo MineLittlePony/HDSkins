@@ -27,7 +27,7 @@ public final class HDSkinCacheEntry implements ClientPlayerInfo {
     @Nullable
     private PlayerSkin textures;
     private final Memoize<RenderType> renderType = Memoize.basic(() -> SkullBlockRenderer.getPlayerSkinRenderType(textures.body().texturePath()));
-    private final Memoize<GpuTextureView> textureView = Memoize.basic(() -> Minecraft.getInstance().getTextureManager().getTexture(textures.body().texturePath()).getTextureView());
+    private final Memoize<GpuTextureView> textureView = Memoize.basic(() -> Minecraft.getInstance().getTextureManager().getTexture(textures.body().texturePath()).textureView());
     private final Memoize<GlyphRenderTypes> glyphRenderTypes = Memoize.basic(() -> GlyphRenderTypes.createForColorTexture(this.textures.body().texturePath()));
 
     public HDSkinCacheEntry(PlayerSkinRenderCache.RenderInfo owner, GameProfile profile, PlayerSkin textures, PlayerSkin.Patch patch) {

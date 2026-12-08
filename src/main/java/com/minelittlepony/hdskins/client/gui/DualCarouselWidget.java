@@ -188,9 +188,9 @@ public abstract class DualCarouselWidget<S extends AvatarRenderState> implements
         prevRotationDirection = rotationDirection;
     }
 
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTick, SkinChooser chooser, SkinUploader uploader) {
-        local.extractRenderState(mouseX, mouseY, (int)rotationAngle, partialTick, context);
-        remote.extractRenderState(mouseX, mouseY, (int)rotationAngle, partialTick, context);
+    public void extractRenderState(GuiGraphicsExtractor context, SkinChooser chooser, SkinUploader uploader) {
+        local.extractRenderState(context, (int)rotationAngle);
+        remote.extractRenderState(context, (int)rotationAngle);
 
         uploader.extractStatus(context, remote.bounds);
         chooser.extractStatus(context, local.bounds);

@@ -62,7 +62,7 @@ public class Carousel<T extends PlayerSkins<? extends PlayerSkins.PlayerSkin>, S
         elements.forEach(Element::tick);
     }
 
-    public void extractRenderState(int mouseX, int mouseY, int rotationAngle, float partialTick, GuiGraphicsExtractor context) {
+    public void extractRenderState(GuiGraphicsExtractor context, int rotationAngle) {
         context.enableScissor(bounds.left, bounds.top, bounds.right(), bounds.bottom());
         int horizon = bounds.bottom() - 50;
         extractBackground(context, horizon);
@@ -73,11 +73,11 @@ public class Carousel<T extends PlayerSkins<? extends PlayerSkins.PlayerSkin>, S
             element.updateState(
                     bounds.left + bounds.width / 2,
                     bounds.top + bounds.height * 0.9F,
-                    mouseX,
-                    bounds.top + bounds.height / 2 - mouseY,
-                    partialTick
+                    context.mouseX(),
+                    bounds.top + bounds.height / 2 - context.mouseY(),
+                    context.partialTicks()
             );
-            element.extractRenderState(context, bounds, mouseX, mouseY, rotation);
+            element.extractRenderState(context, bounds, rotation);
         });
         context.disableScissor();
 
@@ -102,6 +102,6 @@ public class Carousel<T extends PlayerSkins<? extends PlayerSkins.PlayerSkin>, S
 
         void updateState(float xPosition, float yPosition, float mouseX, float mouseY, float tickDelta);
 
-        void extractRenderState(GuiGraphicsExtractor context, Bounds bounds, int mouseX, int mouseY, Quaternionf rotation);
+        void extractRenderState(GuiGraphicsExtractor context, Bounds bounds, Quaternionf rotation);
     }
 }

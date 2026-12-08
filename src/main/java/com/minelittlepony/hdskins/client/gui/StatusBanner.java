@@ -9,7 +9,6 @@ import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.CommonColors;
-import net.minecraft.util.Mth;
 
 public class StatusBanner implements ITextContext {
     public static final Component HD_SKINS_UPLOAD = Component.translatable("hdskins.upload");
@@ -26,7 +25,7 @@ public class StatusBanner implements ITextContext {
         this.uploader = uploader;
     }
 
-    public void extractRenderState(GuiGraphicsExtractor context, float deltaTime, int width, int height) {
+    public void extractRenderState(GuiGraphicsExtractor context, int width, int height) {
 
         boolean showBanner = uploader.hasBannerMessage();
 
@@ -45,12 +44,12 @@ public class StatusBanner implements ITextContext {
         }
 
         if (showing) {
-            msgFadeOpacity += deltaTime / 6;
+            msgFadeOpacity += context.partialTicks() / 6;
         } else {
-            msgFadeOpacity -= deltaTime / 6;
+            msgFadeOpacity -= context.partialTicks() / 6;
         }
 
-        msgFadeOpacity = Mth.clamp(msgFadeOpacity, 0, 1);
+        msgFadeOpacity = Math.clamp(msgFadeOpacity, 0, 1);
 
         if (msgFadeOpacity > 0) {
             Matrix3x2fStack matrices = context.pose();

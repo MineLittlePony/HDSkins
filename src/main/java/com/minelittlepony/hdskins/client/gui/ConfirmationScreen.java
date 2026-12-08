@@ -5,6 +5,7 @@ import java.util.List;
 import org.jetbrains.annotations.NotNull;
 
 import com.minelittlepony.common.client.gui.GameGui;
+import com.minelittlepony.common.client.gui.GuiGraphicsUtil;
 import com.minelittlepony.common.client.gui.Tooltip;
 import com.minelittlepony.common.client.gui.element.Button;
 
@@ -46,12 +47,12 @@ public class ConfirmationScreen extends GameGui {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float partialTicks) {
-        parent.extractRenderState(context, -1, -1, partialTicks);
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        parent.extractRenderState(GuiGraphicsUtil.copyWithMouse(context, -1, -1));
 
         context.fill(0, 0, width, height, 0xC8000000);
 
-        super.extractRenderState(context, mouseX, mouseY, partialTicks);
+        super.extractRenderState(context);
 
         int left = width / 2;
         int top = height / 2 - (message.size() * getFont().lineHeight);
