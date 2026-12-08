@@ -1,6 +1,5 @@
 package com.minelittlepony.hdskins.client.gui.player.skins;
 
-import com.google.common.base.MoreObjects;
 import com.minelittlepony.common.client.gui.sprite.ISprite;
 import com.minelittlepony.common.client.gui.sprite.TextureSprite;
 import com.minelittlepony.common.client.gui.style.Style;
@@ -104,8 +103,8 @@ public abstract class PlayerSkins<T extends PlayerSkins.PlayerSkin> implements C
         ClientAsset.Texture skinId = get(SkinType.SKIN).getAsset();
         return net.minecraft.world.entity.player.PlayerSkin.insecure(
                 getTranslucentUnlessActive(SkinType.SKIN, skinId),
-                getPosture().isCapeVisible() ? get(SkinType.CAPE).getAsset() : null,
-                getPosture().getActiveSkinType() == SkinType.ELYTRA ? MoreObjects.firstNonNull(get(SkinType.CAPE).getAsset(), get(SkinType.ELYTRA).getAsset()) : null,
+                getPosture().isCapeVisible() && (isProvided(SkinType.CAPE) || getPosture().getActiveSkinType() == SkinType.CAPE) ? get(SkinType.CAPE).getAsset() : null,
+                getPosture().getActiveSkinType() == SkinType.ELYTRA ? isProvided(SkinType.CAPE) ? get(SkinType.CAPE).getAsset() : get(SkinType.ELYTRA).getAsset() : null,
                 VanillaModels.isSlim(getSkinVariant()) ? PlayerModelType.SLIM : PlayerModelType.WIDE
         );
     }
