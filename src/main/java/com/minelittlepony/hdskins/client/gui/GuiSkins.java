@@ -237,14 +237,37 @@ public class GuiSkins extends GameGui {
             .onUpdate(sender -> sender.setEnabled(uploader.getFeatures().contains(Feature.MODEL_VARIANTS)))
             .getBounds();
 
+        area = addButton(new Cycler(area.right() + 5, area.top, 20, 20))
+            .setStyles(new Style()
+                    .setIcon(new TextureSprite()
+                            .setTexture(GuiSkins.WIDGETS_TEXTURE)
+                            .setPosition(2, 2)
+                            .setSize(16, 16)
+                            .setTextureOffset(32, 48))
+                        .setTooltip(Component.translatable("hdskins.cape.off"), 0, 10),
+                    new Style()
+                    .setIcon(new TextureSprite()
+                            .setTexture(GuiSkins.WIDGETS_TEXTURE)
+                            .setPosition(2, 2)
+                            .setSize(16, 16)
+                            .setTextureOffset(32, 32))
+                        .setTooltip(Component.translatable("hdskins.cape.on"), 0, 10))
+            .setValue(previewer.getShowCape() ? 1 : 0)
+            .onChange(i -> {
+                playSound(SoundEvents.BREWING_STAND_BREW);
+                previewer.setShowCape(i % 2 == 1);
+                return i;
+            })
+            .getBounds();
+
         addButton(new Cycler(area.right() + 5, area.top, 20, 20))
             .setStyles(PlayerSkins.Posture.Pose.STYLES)
-            .setValue(previewer.getPose().ordinal())
             .onChange(i -> {
                 playSound(SoundEvents.BREWING_STAND_BREW);
                 previewer.setPose(PlayerSkins.Posture.Pose.VALUES[i % PlayerSkins.Posture.Pose.VALUES.length]);
                 return i;
-            });
+            })
+            .setValue(previewer.getPose().ordinal());
     }
 
     protected void initServerPreviewButtons(Bounds area) {

@@ -98,5 +98,10 @@ public class PreviousServerPlayerSkins extends PlayerSkins<ServerPlayerSkins.Rem
         public Exclusion getExclusion() {
             return posture.getExclusion();
         }
+
+        @Override
+        public boolean isCapeVisible() {
+            return posture.isCapeVisible();
+        }
     }
 }

@@ -103,20 +103,20 @@ public abstract class PlayerSkins<T extends PlayerSkins.PlayerSkin> implements C
     public net.minecraft.world.entity.player.PlayerSkin getSkinTextureBundle() {
         ClientAsset.Texture skinId = get(SkinType.SKIN).getAsset();
         return net.minecraft.world.entity.player.PlayerSkin.insecure(
-                getGreyScaleSkinIfActive(SkinType.SKIN, skinId),
-                getGreyScaleSkinIfActive(SkinType.CAPE, get(SkinType.CAPE).getAsset()),
+                getTranslucentUnlessActive(SkinType.SKIN, skinId),
+                getPosture().isCapeVisible() ? get(SkinType.CAPE).getAsset() : null,
                 getPosture().getActiveSkinType() == SkinType.ELYTRA ? MoreObjects.firstNonNull(get(SkinType.CAPE).getAsset(), get(SkinType.ELYTRA).getAsset()) : null,
                 VanillaModels.isSlim(getSkinVariant()) ? PlayerModelType.SLIM : PlayerModelType.WIDE
         );
     }
 
     @Nullable
-    private ClientAsset.Texture getGreyScaleSkinIfActive(SkinType type, @Nullable ClientAsset.Texture asset) {
-        return getPosture().getActiveSkinType() == type ? asset : getGreyScaleSkin(asset);
+    private ClientAsset.Texture getTranslucentUnlessActive(SkinType type, @Nullable ClientAsset.Texture asset) {
+        return getPosture().getActiveSkinType() == type ? asset : getReducedAlpha(asset);
     }
 
     @Nullable
-    private ClientAsset.Texture getGreyScaleSkin(@Nullable ClientAsset.Texture asset) {
+    private ClientAsset.Texture getReducedAlpha(@Nullable ClientAsset.Texture asset) {
         if (asset == null) {
             return null;
         }
@@ -124,7 +124,7 @@ public abstract class PlayerSkins<T extends PlayerSkins.PlayerSkin> implements C
         if (newPath.equals(asset.texturePath())) {
             return asset;
         }
-        return new ClientAsset.ResourceTexture(asset.id().withSuffix("_greyscaled"), newPath);
+        return new ClientAsset.ResourceTexture(asset.id().withSuffix("_translucent"), newPath);
     }
 
     @Override
@@ -166,6 +166,11 @@ public abstract class PlayerSkins<T extends PlayerSkins.PlayerSkin> implements C
             }
 
             @Override
+            public boolean isCapeVisible() {
+                return false;
+            }
+
+            @Override
             public SkinType getActiveSkinType() {
                 return SkinType.SKIN;
             }
@@ -198,6 +203,8 @@ public abstract class PlayerSkins<T extends PlayerSkins.PlayerSkin> implements C
         Pose getPose();
 
         SkinType getActiveSkinType();
+
+        boolean isCapeVisible();
 
         Optional<SkinVariant> getSkinVariant();
 
