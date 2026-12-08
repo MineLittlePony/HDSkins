@@ -48,6 +48,8 @@
   "hdskins.mode.ride": "Riding",
   "hdskins.mode.swim": "Swimming",
   "hdskins.mode.riptide": "Using Riptide",
+  "hdskins.cape.off": "Hide Cape",
+  "hdskins.cape.on": "Show Cape",
   "hdskins.equipment": "Equipment: %s",
   "hdskins.equipment.empty": "None",
   "hdskins.equipment.leather": "Leather Armor",
