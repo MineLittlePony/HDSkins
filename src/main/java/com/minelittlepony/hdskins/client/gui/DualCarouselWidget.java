@@ -38,6 +38,7 @@ public abstract class DualCarouselWidget<S extends AvatarRenderState> implements
     private final SkinListWidget<S> skinList;
 
     private Pose pose = Pose.STAND;
+    private boolean showCape;
     private SkinType activeSkinType = SkinType.SKIN;
 
     private Optional<SkinVariant> variant = Optional.of(PlayerSkins.Posture.SkinVariant.DEFAULT);
@@ -94,6 +95,19 @@ public abstract class DualCarouselWidget<S extends AvatarRenderState> implements
     @Override
     public Pose getPose() {
         return pose;
+    }
+
+    public void setShowCape(boolean showCape) {
+        this.showCape = showCape;
+    }
+
+    public boolean getShowCape() {
+        return showCape;
+    }
+
+    @Override
+    public boolean isCapeVisible() {
+        return showCape || getActiveSkinType() == SkinType.CAPE || getActiveSkinType() == SkinType.ELYTRA;
     }
 
     public void setSkinVariant(SkinVariant variant) {
