@@ -232,7 +232,9 @@ public class SkinListWidget<S extends AvatarRenderState> implements Carousel.Ele
             return gateway.getProfile(uploader.getSession()).getNow(Optional.empty()).filter(profile -> {
                 SkinType type = previewer.getActiveSkinType();
                 if (index >= 0 && index <= profile.getSkins(type).size()) {
-                    gateway.swapSkin(profile, type, index, uploader::setBannerMessage).thenRunAsync(uploader::scheduleReload, client);
+                    gateway.swapSkin(profile, type, index, uploader::setBannerMessage)
+                        .thenRun(uploader::markDirty)
+                        .thenRunAsync(uploader::scheduleReload, client);
                     return true;
                 }
 

@@ -77,6 +77,11 @@ public class HDSkinsServer implements ModInitializer {
         profileLoader.invalidateAll();
     }
 
+    public void invalidate(GameProfile profile) {
+        servers.invalidateProfiles();
+        profileLoader.invalidate(profile);
+    }
+
     public void setBatchingDelay(long ticks) {
         profileLoader.setLoadDelay(ticks);
     }
