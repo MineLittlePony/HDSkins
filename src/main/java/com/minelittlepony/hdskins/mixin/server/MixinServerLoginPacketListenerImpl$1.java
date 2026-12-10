@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 @Mixin(targets = "net.minecraft.server.network.ServerLoginPacketListenerImpl$1")
-public class MixinServerLoginPacketListenerImpl$1 {
+abstract class MixinServerLoginPacketListenerImpl$1 {
     @ModifyArg(method = "run", at = @At(
         value = "INVOKE",
         target = "Lnet/minecraft/server/network/ServerLoginPacketListenerImpl;applyConnectionEncryption(Lcom/mojang/authlib/GameProfile;Lnet/minecraft/util/crypto/SessionKeys;)V",

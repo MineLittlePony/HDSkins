@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 @Mixin(ServerLoginPacketListenerImpl.class)
-public class MixinServerLoginPacketListenerImpl {
+abstract class MixinServerLoginPacketListenerImpl {
     @ModifyArg(method = "handleHello", at = @At(
         value = "INVOKE",
         target = "Lnet/minecraft/server/network/ServerLoginPacketListenerImpl;startOfflineClientVerification(Lcom/mojang/authlib/GameProfile;)V",
