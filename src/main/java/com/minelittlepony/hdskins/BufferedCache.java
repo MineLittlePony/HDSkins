@@ -44,6 +44,11 @@ public class BufferedCache<K, V> implements Function<K, CompletableFuture<V>> {
         activeBatch.set(null);
     }
 
+    public void invalidate(K k) {
+        cache.invalidate(k);
+        activeBatch.set(null);
+    }
+
     @Override
     public CompletableFuture<V> apply(K k) {
         return cache.getUnchecked(k);

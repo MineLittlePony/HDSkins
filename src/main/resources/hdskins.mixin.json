@@ -8,6 +8,7 @@
     "server.MixinServerLoginPacketListenerImpl$1"
   ],
   "client": [
+    "client.MixinClientPacketListener",
     "client.MixinGuiRenderer",
     "client.MixinPlayerSkinCacheEntry",
     "client.MixinPlayerSkinProvider",

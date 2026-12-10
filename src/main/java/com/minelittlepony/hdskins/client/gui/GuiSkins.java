@@ -335,7 +335,7 @@ public class GuiSkins extends GameGui {
         } catch (IOException e) {
             HDSkins.LOGGER.error("Could not dispose of the uploader", e);
         }
-        HDSkins.getInstance().getProfileRepository().clear();
+        HDSkins.getInstance().getProfileRepository().clear(uploader.isDirty());
     }
 
     @Override

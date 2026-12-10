@@ -3,7 +3,9 @@ package com.minelittlepony.hdskins.client.profile;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 import com.google.common.cache.LoadingCache;
@@ -17,13 +19,18 @@ import com.minelittlepony.hdskins.profile.ProfileUtils;
 import com.minelittlepony.hdskins.profile.SkinType;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
+import net.minecraft.client.player.LocalPlayerResolver;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.players.ProfileResolver;
 import net.minecraft.util.Util;
+import net.minecraft.world.entity.player.PlayerModelPart;
+import net.minecraft.world.item.component.ResolvableProfile;
 
 public class SkinLoader {
     private final FileStore fileStore = new FileStore();
-
+    private final ProfileResolver profileResolver = new LocalPlayerResolver(Minecraft.getInstance(), Minecraft.getInstance().services().profileResolver());
     private final LoadingCache<GameProfile, CompletableFuture<ProvidedSkins>> cache = Memoize.createAsyncLoadingCache(Memoize.DEFAULT_DURATION, profile -> {
         var skins = HDSkins.getInstance().getConfig().skinBatching.get() > 0
                 ? HDSkinsServer.getInstance().fillProfile(profile)
@@ -81,7 +88,7 @@ public class SkinLoader {
         return cache.getUnchecked(profile);
     }
 
-    public void clear() {
+    public void clear(boolean notify) {
         HDSkins.LOGGER.info("Clearing local player skin cache");
         cache.invalidateAll();
         HDSkinsServer.getInstance().clearCaches();
@@ -89,6 +96,28 @@ public class SkinLoader {
 
         fileStore.clear();
         SkinCacheClearCallback.EVENT.invoker().onSkinCacheCleared();
+
+        if (notify && Minecraft.getInstance().player != null && !ProfileUtils.isOfflineProfile(Minecraft.getInstance().player.getGameProfile())) {
+            HDSkins.LOGGER.info("Notifying other players of skin change");
+            Options options = Minecraft.getInstance().options;
+            boolean state = options.isModelPartEnabled(PlayerModelPart.HAT);
+            options.setModelPart(PlayerModelPart.HAT, !state);
+            options.broadcastOptions();
+            CompletableFuture.delayedExecutor(30, TimeUnit.MILLISECONDS, Minecraft.getInstance()).execute(() -> {
+                options.setModelPart(PlayerModelPart.HAT, state);
+                options.broadcastOptions();
+            });
+        }
+    }
+
+    public void invalidatePlayerSkins(UUID playerId) {
+        ResolvableProfile.createUnresolved(playerId).resolveProfile(profileResolver).thenAccept(profile -> {
+            HDSkins.LOGGER.info("Player {} has changed their skin", profile.id());
+            cache.invalidate(profile);
+            HDSkinsServer.getInstance().invalidate(profile);
+            fileStore.clear();
+            SkinCacheClearCallback.EVENT.invoker().onSkinCacheCleared();
+        });
     }
 
     public record ProvidedSkins (long timestamp, Optional<String> model, Set<Identifier> providedSkinTypes, Map<SkinType, ClientAsset.Texture> skins) implements DynamicSkinTextures {
