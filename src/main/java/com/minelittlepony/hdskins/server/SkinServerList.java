@@ -31,8 +31,8 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -66,36 +66,36 @@ public class SkinServerList implements ResourceManagerReloadListener {
             res.apply(gateways);
             return gateways;
         }, (_, b) -> b));
+        invalidateProfiles();
     }
 
     public Map<GameProfile, Map<SkinType, MinecraftProfileTexture>> fillProfiles(Collection<GameProfile> profiles) {
-        Map<GameProfile, PartialTextures> result = new HashMap<>();
-        List<GameProfile> profileList = profiles.stream().filter(profile -> {
-            return getEmbeddedTextures(profile).findFirst().filter(textures -> {
-                result.put(profile, new PartialTextures(Set.of(), textures));
-                return true;
-            }).isEmpty() && profile.id() != null;
-        }).collect(Collectors.toList());
-        Map<UUID, GameProfile> profileLookup = profiles.stream().collect(Collectors.toUnmodifiableMap(GameProfile::id, Function.identity()));
-        Set<SkinType> requestedSkinTypes = SkinType.REGISTRY.stream().filter(SkinType::isKnown).collect(Collectors.toSet());
+        final Map<GameProfile, PartialTextures> result = new HashMap<>();
+        var requestedSkinTypes = SkinType.allKnown();
+        var pendingProfiles = profiles.stream().filter(profile -> !ProfileUtils.isOfflineProfile(profile)).filter(profile -> {
+            return getEmbeddedPartialTextures(requestedSkinTypes, profile).filter(existing -> {
+                result.put(profile, existing);
+                return !existing.pendingSkinTypes().isEmpty();
+            }).isEmpty();
+        }).collect(Collectors.toUnmodifiableMap(GameProfile::id, Function.identity()));
 
         for (Gateway gateway : skinServers) {
             try {
                 if (!gateway.getServer().getFeatures().contains(Feature.SYNTHETIC)) {
-                    loadSkins(gateway, profileList).forEach(textures -> {
-                        GameProfile profile = profileLookup.get(textures.profileId());
+                    loadSkins(gateway, pendingProfiles.values()).forEach(textures -> {
+                        GameProfile profile = pendingProfiles.get(textures.profileId());
                         if (profile == null) {
                             warnServerReturnedBadProfile(gateway, textures);
                         } else {
                             if (result.computeIfAbsent(profile,
                                     _ -> new PartialTextures(new HashSet<>(requestedSkinTypes), new HashMap<>()))
                                     .appendTextures(textures.textures())) {
-                                profileList.remove(profile);
+                                pendingProfiles.remove(textures.profileId());
                             }
                         }
                     });
 
-                    if (profileList.isEmpty()) {
+                    if (pendingProfiles.isEmpty()) {
                         break;
                     }
                 }
@@ -105,15 +105,17 @@ public class SkinServerList implements ResourceManagerReloadListener {
         }
 
         return result.entrySet().stream().collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, e -> Map.copyOf(e.getValue().textures())));
-
     }
 
     /**
      * Fills a profile and returns a new instance for use on the server.
      */
     public GameProfile fillProfileServerSide(GameProfile profile) {
-        var requestedSkinTypes = SkinType.REGISTRY.stream().filter(SkinType::isKnown).collect(Collectors.toUnmodifiableSet());
-        var data = new PartialTextures(new HashSet<>(requestedSkinTypes), new HashMap<>());
+        if (ProfileUtils.isOfflineProfile(profile)) {
+            return profile;
+        }
+        var requestedSkinTypes = SkinType.allKnown();
+        var data = getEmbeddedPartialTextures(requestedSkinTypes, profile).orElseGet(() -> new PartialTextures(new HashSet<>(requestedSkinTypes), new HashMap<>()));
 
         boolean failed = false;
         for (Gateway gateway : skinServers) {
@@ -144,16 +146,27 @@ public class SkinServerList implements ResourceManagerReloadListener {
         LOGGER.warn("Server {} sent textures for unrequested profile {}. Ignoring.", gateway, payload.profileId());
     }
 
-    private List<TexturePayload> loadSkins(Gateway gateway, List<GameProfile> profiles) throws IOException, AuthenticationException {
+    private List<TexturePayload> loadSkins(Gateway gateway, Collection<GameProfile> profiles) throws IOException, AuthenticationException {
         return switch (profiles.size()) {
             case 0 -> List.of();
-            case 1 -> List.of(gateway.getServer().loadSkins(profiles.get(0)));
+            case 1 -> List.of(gateway.getServer().loadSkins(profiles.iterator().next()));
             default -> gateway.getServer().loadSkins(profiles);
         };
     }
 
     public Map<SkinType, MinecraftProfileTexture> fillProfile(GameProfile profile) {
+        if (ProfileUtils.isOfflineProfile(profile)) {
+            return Map.of();
+        }
         return fillProfiles(Set.of(profile)).getOrDefault(profile, Map.of());
+    }
+
+    private Optional<PartialTextures> getEmbeddedPartialTextures(Set<SkinType> requestedSkinTypes, GameProfile profile) {
+        return getEmbeddedTextures(profile).findFirst().map(textures -> {
+            var types = new HashSet<>(requestedSkinTypes);
+            types.removeAll(textures.keySet());
+            return new PartialTextures(types, new HashMap<>(textures));
+        });
     }
 
     public Stream<Map<SkinType, MinecraftProfileTexture>> getEmbeddedTextures(GameProfile profile) {
@@ -165,7 +178,7 @@ public class SkinServerList implements ResourceManagerReloadListener {
 
     @Contract(pure=true)
     public GameProfile writeEmbeddedTextures(GameProfile profile, Map<SkinType, MinecraftProfileTexture> textures) {
-        return ProfileUtils.writeCustomBlob(profile, ProfileUtils.HD_TEXTURES_KEY, new ProfileUtils.TextureData(timestamp, textures));
+        return ProfileUtils.writeCustomBlob(profile, ProfileUtils.HD_TEXTURES_KEY, new ProfileUtils.TextureData(System.currentTimeMillis(), textures));
     }
 
     public void invalidateProfiles() {
@@ -190,11 +203,11 @@ public class SkinServerList implements ResourceManagerReloadListener {
         list.addAll(0, toAdd);
     }
 
-    record PartialTextures(Set<SkinType> requestedSkinTypes, Map<SkinType, MinecraftProfileTexture> textures) {
+    record PartialTextures(Set<SkinType> pendingSkinTypes, Map<SkinType, MinecraftProfileTexture> textures) {
         boolean appendTextures(Map<SkinType, MinecraftProfileTexture> textures) {
             textures.forEach(this.textures::putIfAbsent);
-            requestedSkinTypes.removeAll(textures.keySet());
-            return requestedSkinTypes.isEmpty();
+            pendingSkinTypes.removeAll(textures.keySet());
+            return pendingSkinTypes.isEmpty();
         }
     }
 

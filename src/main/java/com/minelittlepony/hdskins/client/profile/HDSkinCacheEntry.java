@@ -3,6 +3,7 @@ package com.minelittlepony.hdskins.client.profile;
 import org.jetbrains.annotations.Nullable;
 
 import com.minelittlepony.hdskins.Memoize;
+import com.minelittlepony.hdskins.client.HDSkins;
 import com.minelittlepony.hdskins.client.PlayerSkins;
 import com.minelittlepony.hdskins.client.ducks.ClientPlayerInfo;
 import com.mojang.authlib.GameProfile;
@@ -53,6 +54,7 @@ public final class HDSkinCacheEntry implements ClientPlayerInfo {
             renderType.expireNow();
             textureView.expireNow();
             glyphRenderTypes.expireNow();
+            HDSkins.LOGGER.info("Skins for {} changed", owner.gameProfile().id());
         }
         return this.textures;
     }
