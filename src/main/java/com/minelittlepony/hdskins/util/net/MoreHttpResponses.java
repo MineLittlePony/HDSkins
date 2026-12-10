@@ -38,7 +38,7 @@ public interface MoreHttpResponses {
     }
 
     static MoreHttpResponses execute(HttpRequest request) throws IOException {
-        HDSkinsServer.LOGGER.info("Executing web request to {}", request::uri);
+        HDSkinsServer.LOGGER.debug("Executing web request to {}", request::uri);
         try {
             HttpResponse<InputStream> response = CLIENT.send(request, BodyHandlers.ofInputStream());
             return () -> response;
