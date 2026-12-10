@@ -124,9 +124,16 @@ public class SkinType implements Comparable<SkinType> {
     }
 
     private static Identifier deParameterize(String parameterizedName) {
-        String[] parts = parameterizedName.split("_", 2);
-        parts[1] = parts[1].replace('_', '/');
-        return Identifier.fromNamespaceAndPath(parts[0], parts[1]);
+        if (parameterizedName.indexOf(':') != -1) {
+            return Identifier.parse(parameterizedName);
+        }
+
+        if (parameterizedName.indexOf('_') != -1) {
+            String[] parts = parameterizedName.split("_", 2);
+            parts[1] = parts[1].replace('_', '/');
+            return Identifier.fromNamespaceAndPath(parts[0], parts[1]);
+        }
+        return Identifier.withDefaultNamespace(parameterizedName);
     }
 
     public static SkinType register(Identifier id, ItemStackTemplate iconStack) {
