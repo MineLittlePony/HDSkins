@@ -4,6 +4,7 @@ import java.util.EnumMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -144,6 +145,10 @@ public class SkinType implements Comparable<SkinType> {
         return textures.entrySet()
                 .stream()
                 .collect(Collectors.toMap(e -> forVanilla(e.getKey()), Map.Entry::getValue));
+    }
+
+    public static Set<SkinType> allKnown() {
+        return REGISTRY.stream().filter(SkinType::isKnown).collect(Collectors.toUnmodifiableSet());
     }
 
     private static final class VanillaType extends SkinType {

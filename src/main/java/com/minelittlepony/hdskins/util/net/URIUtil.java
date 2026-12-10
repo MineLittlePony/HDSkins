@@ -18,13 +18,15 @@ public interface URIUtil {
 
     static URI buildURI(String path, NameValuePair...parameters) throws URISyntaxException {
         URI uri = URI.create(path);
+        String params = Arrays.stream(parameters).map(NameValuePair::toURIComponent).collect(Collectors.joining("&"));
+        params += (params.isBlank() ? "" : "&") + "t=" + System.currentTimeMillis();
         return new URI(
                 uri.getScheme(),
                 uri.getUserInfo(),
                 uri.getHost(),
                 uri.getPort(),
                 uri.getPath(),
-                Arrays.stream(parameters).map(NameValuePair::toURIComponent).collect(Collectors.joining("&")),
+                params,
                 uri.getFragment()
         );
     }
