@@ -19,7 +19,7 @@ public class BufferedCache<K, V> implements Function<K, CompletableFuture<V>> {
     private static final long MAX_EXECUTOR_DELAY = 10_000 /*10s*/;
     private static final long MIN_EXECUTOR_DELAY = 50 /*50ms*/;
 
-    private final Executor executor = Util.nonCriticalIoPool();
+    private final Executor executor = Util.nonCriticalIoPool().forName("bufferedCache");
     private Executor delayedExecutor;
 
     private final AtomicReference<@Nullable Batch<K, V>> activeBatch = new AtomicReference<>(null);
@@ -90,7 +90,7 @@ public class BufferedCache<K, V> implements Function<K, CompletableFuture<V>> {
             synchronized (values()) {
                 if (values.isEmpty()) {
                     CompletableFuture.runAsync(() -> {
-                        future().complete(CompletableFuture.supplyAsync(this::prepare, Util.nonCriticalIoPool()).thenApply(this::apply));
+                        future().complete(CompletableFuture.supplyAsync(this::prepare, executor).thenApply(this::apply));
                     }, executor);
                 }
                 return values().computeIfAbsent(k, _ -> new CompletableFuture<V>());
