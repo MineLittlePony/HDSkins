@@ -52,6 +52,8 @@ public class SkinUploader implements Closeable, CarouselStatusLabel {
 
     private final SkinUpload.Session session;
 
+    private boolean dirty;
+
     public SkinUploader(Iterator<Gateway> gateways, DualCarouselWidget<?> previewer, SkinUpload.Session session) {
         this.previewer = previewer;
         this.gateways = gateways;
@@ -222,11 +224,19 @@ public class SkinUploader implements Closeable, CarouselStatusLabel {
         return false;
     }
 
+    public boolean isDirty() {
+        return dirty;
+    }
+
+    void markDirty() {
+        dirty = true;
+    }
+
     public CompletableFuture<Void> uploadSkin(Component statusMsg, SkinUpload payload) {
         setBannerMessage(statusMsg);
         return gateway
                 .map(g -> g.uploadSkin(payload, this::setBannerMessage))
-                .map(future -> future.thenRunAsync(this::scheduleReload, Minecraft.getInstance()))
+                .map(future -> future.thenRun(this::markDirty).thenRunAsync(this::scheduleReload, Minecraft.getInstance()))
                 .orElseGet(() -> CompletableFuture.failedFuture(new IOException("No gateway"))).whenComplete((_, t) -> {
                     if (t != null) {
                         HDSkins.LOGGER.fatal("Exception caught whilst uploading skin", t);

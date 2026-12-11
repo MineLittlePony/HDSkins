@@ -14,6 +14,8 @@ import com.mojang.authlib.properties.Property;
 import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.util.UUIDTypeAdapter;
 
+import net.minecraft.core.UUIDUtil;
+
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.HashMap;
@@ -32,6 +34,10 @@ public class ProfileUtils {
             .registerTypeAdapter(UUID.class, new UUIDTypeAdapter())
             .registerTypeHierarchyAdapter(SkinType.class, SkinType.adapter())
             .create();
+
+    public static boolean isOfflineProfile(GameProfile profile) {
+        return profile.id().equals(UUIDUtil.createOfflinePlayerUUID(profile.name()));
+    }
 
     public static boolean hasHDTextures(GameProfile profile) {
         return profile != null && profile.properties().containsKey(HD_TEXTURES_KEY);

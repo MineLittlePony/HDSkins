@@ -10,7 +10,6 @@ import java.util.stream.Stream;
 
 import com.minelittlepony.hdskins.client.VanillaModels;
 import com.minelittlepony.hdskins.profile.SkinType;
-
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.PlayerModelType;
@@ -47,55 +46,72 @@ public interface DynamicSkinTextures {
         );
     }
 
-    static DynamicSkinTextures of(Supplier<PlayerSkin> supplier) {
-        return new DynamicSkinTextures() {
-            @Override
-            public Set<Identifier> getProvidedSkinTypes() {
-                return TEXTURE_LOOKUP.keySet().stream().filter(type -> getSkin(type).isEmpty()).map(SkinType::getId).collect(Collectors.toSet());
-            }
+    public record Memoize(Supplier<DynamicSkinTextures> delegate) implements DynamicSkinTextures {
+        @Override
+        public Set<Identifier> getProvidedSkinTypes() {
+            return delegate.get().getProvidedSkinTypes();
+        }
 
-            @Override
-            public Optional<ClientAsset.Texture> getSkin(SkinType type) {
-                return Optional.ofNullable(TEXTURE_LOOKUP.getOrDefault(type, NIL).apply(supplier.get()));
-            }
+        @Override
+        public Optional<ClientAsset.Texture> getSkin(SkinType type) {
+            return delegate.get().getSkin(type);
+        }
 
-            @Override
-            public Optional<String> getModel() {
-                return getSkin(SkinType.SKIN).isPresent() ? Optional.ofNullable(supplier.get().model().name()) : Optional.empty();
-            }
+        @Override
+        public Optional<String> getModel() {
+            return delegate.get().getModel();
+        }
 
-            @Override
-            public boolean isNewer(long age) {
-                return false;
-            }
-        };
+        @Override
+        public boolean isNewer(long age) {
+            return delegate.get().isNewer(age);
+        }
     }
 
-    default DynamicSkinTextures union(DynamicSkinTextures b) {
-        final DynamicSkinTextures a = this;
-        return new DynamicSkinTextures() {
-            @Override
-            public Set<Identifier> getProvidedSkinTypes() {
-                return Stream.concat(
-                        a.getProvidedSkinTypes().stream(),
-                        b.getProvidedSkinTypes().stream()
-                ).distinct().collect(Collectors.toSet());
-            }
+    public record Vanilla(Supplier<PlayerSkin> playerSkin) implements DynamicSkinTextures {
+        @Override
+        public Set<Identifier> getProvidedSkinTypes() {
+            return TEXTURE_LOOKUP.keySet().stream().filter(type -> getSkin(type).isEmpty()).map(SkinType::getId).collect(Collectors.toSet());
+        }
 
-            @Override
-            public Optional<ClientAsset.Texture> getSkin(SkinType type) {
-                return Optional.ofNullable(a.getSkin(type, b));
-            }
+        @Override
+        public Optional<ClientAsset.Texture> getSkin(SkinType type) {
+            return Optional.ofNullable(TEXTURE_LOOKUP.getOrDefault(type, NIL).apply(playerSkin.get()));
+        }
 
-            @Override
-            public Optional<String> getModel() {
-                return b.getModel().or(a::getModel);
-            }
+        @Override
+        public Optional<String> getModel() {
+            return getSkin(SkinType.SKIN).isPresent() ? Optional.ofNullable(playerSkin.get().model().name()) : Optional.empty();
+        }
 
-            @Override
-            public boolean isNewer(long age) {
-                return a.isNewer(age) || b.isNewer(age);
-            }
-        };
+        @Override
+        public boolean isNewer(long age) {
+            return false;
+        }
+    }
+
+    public record Union(DynamicSkinTextures a, DynamicSkinTextures b) implements DynamicSkinTextures {
+        @Override
+        public Set<Identifier> getProvidedSkinTypes() {
+            return Stream.concat(
+                    a.getProvidedSkinTypes().stream(),
+                    b.getProvidedSkinTypes().stream()
+            ).distinct().collect(Collectors.toSet());
+        }
+
+        @Override
+        public Optional<ClientAsset.Texture> getSkin(SkinType type) {
+            return Optional.ofNullable(a.getSkin(type, b));
+        }
+
+        @Override
+        public Optional<String> getModel() {
+            return b.getModel().or(a::getModel);
+        }
+
+        @Override
+        public boolean isNewer(long age) {
+            return a.isNewer(age) || b.isNewer(age);
+        }
     }
 }
