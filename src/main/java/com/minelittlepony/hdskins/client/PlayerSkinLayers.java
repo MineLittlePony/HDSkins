@@ -29,12 +29,12 @@ public record PlayerSkinLayers (
     }
 
     public static PlayerSkinLayers of(GameProfile profile, Supplier<PlayerSkin> vanillaSkins) {
-        var vanilla = new Layer(DynamicSkinTextures.of(vanillaSkins), Memoize.withForcedExpiration(vanillaSkins, TIMESTAMP));
-        var hd = new Layer(
-                HDSkins.getInstance().getResourceManager().getSkinTextures(profile)
-                .union(HDSkins.getInstance().getProfileRepository().get(profile))
-        );
-        var combined = new Layer(hd.dynamic().union(vanilla.dynamic()));
+        var vanilla = new Layer(new DynamicSkinTextures.Vanilla(vanillaSkins), Memoize.withForcedExpiration(vanillaSkins, TIMESTAMP));
+        var hd = new Layer(new DynamicSkinTextures.Union(
+                HDSkins.getInstance().getResourceManager().getSkinTextures(profile),
+                new DynamicSkinTextures.Memoize(() -> HDSkins.getInstance().getProfileRepository().getNow(profile))
+        ));
+        var combined = new Layer(new DynamicSkinTextures.Union(hd.dynamic(), vanilla.dynamic()));
         return new PlayerSkinLayers(vanilla, hd, combined);
     }
 
