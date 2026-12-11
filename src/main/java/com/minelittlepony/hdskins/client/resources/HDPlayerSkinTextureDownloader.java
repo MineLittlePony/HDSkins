@@ -102,16 +102,23 @@ public class HDPlayerSkinTextureDownloader {
             copy(image, 44, 20, -8, 32, 4, 12, true, false);// front
             copy(image, 48, 20, -16, 32, 4, 12, true, false);// outside
             copy(image, 52, 20, -8, 32, 4, 12, true, false); // back
-
         }
 
-        if (!EVENT.invoker().shouldAllowTransparency(image, imageWidth, imageHeight)) {
-            int scale = SkinFilterCallback.getResolutionScale(imageWidth, imageHeight);
+        boolean removeTransparency = !EVENT.invoker().shouldAllowTransparency(image, imageWidth, imageHeight);
+        int scale = SkinFilterCallback.getResolutionScale(imageWidth, imageHeight);
+
+        if (removeTransparency) {
+            // Head
             stripAlpha(image, 0, 0, 32 * scale, 16 * scale);
-            if (SkinFilterCallback.isLegacyAspectRatio(imageWidth, imageHeight)) {
-                stripColor(image, 32 * scale, 0, 64 * scale, 32 * scale);
-            }
+        }
+        if (SkinFilterCallback.isLegacyAspectRatio(imageWidth, imageHeight)) {
+            fixOldSkinHatAlpha(image, 32 * scale, 0, 64 * scale, 32 * scale);
+        }
+
+        if (removeTransparency) {
+            // Body and arms
             stripAlpha(image, 0, 16 * scale, 64 * scale, 32 * scale);
+            // Legs
             stripAlpha(image, 16 * scale, 48 * scale, 48 * scale, 64 * scale);
         }
         // mod things
@@ -126,19 +133,22 @@ public class HDPlayerSkinTextureDownloader {
         return (w > 0 && h > 0) && ((w == h) || (w == (2 * h)));
     }
 
-    private static void stripColor(NativeImage image, int x1, int y1, int x2, int y2) {
-        int j;
-        int i;
-        for (i = x1; i < x2; ++i) {
-            for (j = y1; j < y2; ++j) {
-                int k = image.getPixel(i, j);
-                if ((k >> 24 & 0xFF) >= 128) continue;
-                return;
+    /**
+     * Fix for pre-0.24-survival test skins.
+     * Checks if they are fully opaque (all pixels have alpha >= 128) and sets those pixels to transparent.
+     */
+    private static void fixOldSkinHatAlpha(NativeImage image, int x1, int y1, int x2, int y2) {
+        for (int x = x1; x < x2; ++x) {
+            for (int y = y1; y < y2; ++y) {
+                int color = image.getPixel(x, y);
+                if (ARGB.alpha(color) < 128) {
+                    return;
+                }
             }
         }
-        for (i = x1; i < x2; ++i) {
-            for (j = y1; j < y2; ++j) {
-                image.setPixel(i, j, image.getPixel(i, j) & 0xFFFFFF);
+        for (int x = x1; x < x2; ++x) {
+            for (int y = y1; y < y2; ++y) {
+                image.setPixel(x, y, image.getPixel(x, y) & 0xFFFFFF);
             }
         }
     }
